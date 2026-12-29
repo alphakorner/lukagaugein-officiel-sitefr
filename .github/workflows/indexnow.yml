@@ -1,0 +1,21 @@
+name: Prévenir les moteurs (IndexNow)
+on:
+  push:
+    branches: [main]
+    paths: ["*.html", "points.json", "sitemap.xml", "feed.xml"]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: indexnow
+  cancel-in-progress: true
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Laisser le site se mettre en ligne
+        run: sleep 150
+      - name: Bing, Yandex, Seznam, Naver (IndexNow)
+        run: |
+          curl -sS --fail-with-body -X POST https://api.indexnow.org/indexnow -H "Content-Type: application/json; charset=utf-8" -d '{"host":"luka.gaugein.fr","key":"3aba73ae98df54a61987c8375789cd8b","keyLocation":"https://luka.gaugein.fr/3aba73ae98df54a61987c8375789cd8b.txt","urlList":["https://luka.gaugein.fr/","https://luka.gaugein.fr/carte.html","https://luka.gaugein.fr/presse.html"]}'
+      - name: Lecteurs de flux (WebSub)
+        run: curl -sS --fail-with-body -d "hub.mode=publish" --data-urlencode "hub.url=https://luka.gaugein.fr/feed.xml" https://pubsubhubbub.appspot.com/
