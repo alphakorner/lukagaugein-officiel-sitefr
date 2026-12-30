@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><style id="lk-pre">html,body{background:#030304;color:#f2f3f5}.topback{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font-size:20px;font-weight:700;text-decoration:none;margin-right:6px}.topback[hidden]{display:none}.topback:hover{background:rgba(227,11,44,.2);border-color:rgba(227,11,44,.5)}
+<html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark"><style id="lk-pre">html,body{background:#030304;color:#f2f3f5}.topback{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font-size:20px;font-weight:700;text-decoration:none;margin-right:6px}.topback[hidden]{display:none}.topback:hover{background:rgba(227,11,44,.2);border-color:rgba(227,11,44,.5)}
 #ld[hidden]{display:none}#histBox{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0;padding:14px 16px;border-radius:14px;border:1px solid var(--b);font-size:13px;line-height:1.45;color:#a9abb6}#histBox[hidden]{display:none}#histBox .bt2[disabled]{display:none}
 .tile small{color:#9a9ca8}.tile i.pb{display:block;height:3px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}.tile i.pb u{display:block;height:100%;background:var(--rh);border-radius:9px;transition:width .4s ease-out}
 @media(max-width:600px){#histBox{flex-direction:column;align-items:stretch}#histBox .bt2{height:44px}}
 .tile.vb{grid-column:1/-1;border-color:rgba(227,11,44,.6);background:linear-gradient(120deg,rgba(227,11,44,.34),rgba(227,11,44,.08))}.tile.vb b{font-size:clamp(34px,9vw,52px);line-height:1.15;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.tile.vb small{color:#fff}
 @media(max-width:600px){.tiles{grid-template-columns:1fr 1fr;gap:10px}}.vc{content-visibility:auto;contain-intrinsic-size:auto 160px}@media(max-width:600px){#ttl{font-size:16px;line-height:1.15;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}</style><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tableau de bord</title>
-<meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#07080b">
+<meta name="theme-color" content="#07080b">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
 <style>
@@ -125,6 +125,7 @@ td code{font-size:12px;color:#c9cbd3}
 <nav id="snav">
  <a href="#home" data-r="home"><span>🏠</span>Accueil</a>
  <a href="#inbox" data-r="inbox"><span>✉️</span>Messagerie<em id="nI" class="ib-badge"></em></a>
+ <a href="#carte" data-r="carte"><span>🗺️</span>Carte</a>
  <a href="#visits" data-r="visits"><span>👥</span>Visiteurs<em id="nV"></em></a>
  <a href="#geo" data-r="geo"><span>📍</span>Positions GPS acceptées<em id="nG"></em></a>
  <a href="#subs" data-r="subs"><span>📧</span>Abonnés e-mails<em id="nS"></em></a>
@@ -432,7 +433,7 @@ function dlBlob(b,name){var a=document.createElement("a");a.href=URL.createObjec
 function bkDay(){return new Date().toISOString().slice(0,10)}
 function saveContacts(){if(bkRun)return;bkRun=true;var out={},T=[["subscribers","created_at","id"],["testimonies","created_at","id"],["client_notes","client_id"],["client_tags","client_id","tag"],["geo_trail","created_at","id"]],i=0;
  function next(){if(i>=T.length)return;var t=T[i++],L=out[t[0]]=[];bkSay("bkCt","Lecture : "+t[0]+"…");
-  function pg(){return bkTry(function(){var q=sb.from(t[0]).select("*");for(var k=1;k<t.length;k++)q=q.order(t[k],{ascending:true});return q.range(L.length,L.length+PG-1)},0).then(function(R){R.forEach(function(x){L.push(x)});return R.length===PG?pg():next()})}return pg()}
+  function pg(){return bkTry(function(){var q=sb.from(t[0]).select("*");if(t[0]==="client_notes")q=q.neq("client_id","cfg:carte-brouillon");for(var k=1;k<t.length;k++)q=q.order(t[k],{ascending:true});return q.range(L.length,L.length+PG-1)},0).then(function(R){R.forEach(function(x){L.push(x)});return R.length===PG?pg():next()})}return pg()}
  next().then(function(){dlBlob(new Blob([JSON.stringify(out,null,1)],{type:"application/json"}),"contacts-luka-"+bkDay()+".json");bkSay("bkCt",fmt(out.subscribers.length)+" abonnés, "+fmt(out.testimonies.length)+" témoignages, "+fmt(out.geo_trail.length)+" positions, "+fmt(out.client_notes.length)+" notes");bkRun=false},function(e){bkSay("bkCt","Échec : "+(e.message||e)+". Réessaie.");bkRun=false})}
 function saveHistory(){if(bkRun)return;bkRun=true;BK=null;$("bkS").hidden=true;var cut=new Date(Date.now()-6e5).toISOString(),cur=null,last={},n=0,t0=0,lock=null;
  try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(function(l){lock=l},function(){})}catch(e){}
@@ -505,6 +506,7 @@ if(!READY){fbarUI();route()}
 })();
 </script>
 <script src="admin-inbox.js"></script>
+<script src="admin-carte.js"></script>
 <script src="admin-subs.js"></script>
 <script src="admin-clients.js"></script>
 <script src="defile.js"></script></body></html>
