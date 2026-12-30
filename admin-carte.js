@@ -1,18 +1,18 @@
 /* Onglet « Carte » de l'admin : ouvre la carte publique en mode coloriage et publie les cases, sans aucune clé à saisir.
    Les cases sont chiffrées avec la clé publique du robot du site (carte-robot.json) et lui sont envoyées par le canal en direct.
    Le robot (.github/robot-carte.mjs) vérifie auprès de Supabase que la session est celle d'un administrateur, puis écrit carte-maj.json.
-   Le site de test lit et écrit la même carte que luka.gaugein.fr. */
+   Le site de test a son propre robot et sa propre carte : rien n'y touche luka.gaugein.fr. */
 (function(){"use strict";
 var A=window.ADM;if(!A)return;var $=A.$,esc=A.esc,sb=A.sb;
-var ICI=/^(luka\.gaugein\.fr|localhost|127\.0\.0\.1)$/.test(location.hostname),SITE=ICI?"":"https://luka.gaugein.fr/";
-var DEP="alphakorner/lukagaugein-officiel-sitefr",dem=null;
+var TEST=/\/S-curit--kehl\/test\//i.test(location.pathname),SITE="",NOMC=TEST?"carte-robot-test":"carte-robot";
+var DEP=TEST?"alphakorner/S-curit--kehl":"alphakorner/lukagaugein-officiel-sitefr",FIC=(TEST?"test/":"")+"carte-maj.json",dem=null;
 A.TT.carte="Carte";
 function err(m){return new Error(m)}
 function lire(f){return fetch(SITE+f+"?_="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw err("Le site ne répond pas ("+r.status+").");return r.json()})}
 /* ---------- envoi au robot ---------- */
 var CH=null,OK=false,ETAT={};
 function canal(){if(CH&&OK)return Promise.resolve();if(CH){try{sb.removeChannel(CH)}catch(e){}CH=null}
- return new Promise(function(ok,ko){var t=setTimeout(function(){ko(err("Pas de connexion."))},9000);CH=sb.channel("carte-robot",{config:{broadcast:{self:false}}});CH.on("broadcast",{event:"etat"},function(m){var p=m&&m.payload;if(p&&ETAT[p.id])ETAT[p.id](p)}).subscribe(function(s){OK=s==="SUBSCRIBED";if(OK){clearTimeout(t);ok()}})})}
+ return new Promise(function(ok,ko){var t=setTimeout(function(){ko(err("Pas de connexion."))},9000);CH=sb.channel(NOMC,{config:{broadcast:{self:false}}});CH.on("broadcast",{event:"etat"},function(m){var p=m&&m.payload;if(p&&ETAT[p.id])ETAT[p.id](p)}).subscribe(function(s){OK=s==="SUBSCRIBED";if(OK){clearTimeout(t);ok()}})})}
 function b64(b){b=new Uint8Array(b);var o="";for(var i=0;i<b.length;i+=8192)o+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(o)}
 function serre(o){var b=new TextEncoder().encode(JSON.stringify(o));if(!window.CompressionStream)return Promise.resolve([b,0]);return new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer().then(function(z){return[z,1]})}
 /* la clé du robot est relue à chaque envoi : elle change quand un nouveau robot prend le relais */
@@ -35,7 +35,7 @@ A.trace=function(x){var m=(x&&x.content||"").match(RX);return m?m[1]:""};
 var C=A.carte={outil:null,
  publier:function(S){return demande({op:"pub",S:range(S)})},
  revenir:function(x){return demande({op:"ret",sha:x})},
- histo:function(){return fetch("https://api.github.com/repos/"+DEP+"/commits?path=carte-maj.json&per_page=20",{headers:{Accept:"application/vnd.github+json"}}).then(function(r){if(!r.ok)throw err("L’historique n’est pas disponible pour l’instant.");return r.json()}).then(function(L){return L.filter(function(x){return/^Carte : /.test(x.commit.message)}).map(function(x){return{s:x.sha,t:x.commit.message.split("\n")[0].replace(/^Carte : /,""),d:new Date(x.commit.committer.date).toLocaleString("fr-FR",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}})})},
+ histo:function(){return fetch("https://api.github.com/repos/"+DEP+"/commits?path="+encodeURIComponent(FIC)+"&per_page=20",{headers:{Accept:"application/vnd.github+json"}}).then(function(r){if(!r.ok)throw err("L’historique n’est pas disponible pour l’instant.");return r.json()}).then(function(L){return L.filter(function(x){return/^Carte : /.test(x.commit.message)}).map(function(x){return{s:x.sha,t:x.commit.message.split("\n")[0].replace(/^Carte : /,""),d:new Date(x.commit.committer.date).toLocaleString("fr-FR",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}})})},
  garde:function(D,t){clearTimeout(tb);tb=setTimeout(function(){sb.from("client_notes").upsert({client_id:LIG,note:JSON.stringify({t:t,s:range(D)}),updated_at:new Date().toISOString()}).then(function(){},function(){})},1500)},
  reprend:function(){return Promise.resolve(sb.from("client_notes").select("note").eq("client_id",LIG).maybeSingle()).then(function(r){var o=r.data&&JSON.parse(r.data.note);return o?{t:+o.t||0,D:derange(o.s)}:null}).catch(function(){return null})},
  dessins:function(){return(A.tm?A.tm():[]).filter(function(x){return A.trace(x)}).slice(0,200).map(function(x){return{id:String(x.id),tr:A.trace(x),nom:x.name||"Anonyme",quand:A.dt(x.created_at).slice(0,-3)}})},
