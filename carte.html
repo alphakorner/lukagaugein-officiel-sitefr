@@ -238,7 +238,7 @@ html.emb{--hd:0px}html.emb :is(.hd,#ld,#ob,.zh,.lk-gq,.srch){display:none!import
 </style><style id="ios-css">/* touche iOS légère : filet de lumière, ombre douce, appui qui s'enfonce et revient */
 html body :is(.ak-pg-cta,.card .bt a,.card .bt button,.rep .bt button,.rep .bt a,.rep .loc,.rt button,.ob .ok,.gm-yes,.redo){letter-spacing:-.012em;-webkit-tap-highlight-color:transparent;touch-action:manipulation;box-shadow:inset 0 .5px 0 rgba(255,255,255,.38),inset 0 0 0 .5px rgba(255,255,255,.10),0 1px 2px rgba(0,0,0,.35),0 8px 20px -12px rgba(0,0,0,.8)!important;transition:transform .38s cubic-bezier(.3,1.6,.5,1),background-color .2s,opacity .2s!important}
 html body :is(.ak-pg-cta,.card .bt a,.card .bt button,.rep .bt button,.rep .bt a,.rep .loc,.rt button,.ob .ok,.gm-yes,.redo):active{transform:scale(.955)!important;opacity:.86;transition-duration:.08s!important}
-</style></head>
+</style><style>/* pas de zoom au double appui ; le zoom à deux doigts et celui de la carte restent */:where(*){touch-action:manipulation}</style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="s-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></symbol>

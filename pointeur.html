@@ -36,7 +36,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 .toast{position:fixed;left:50%;bottom:calc(46vh + 14px);transform:translateX(-50%);background:#16a34a;color:#fff;font:700 13px/1 inherit;padding:9px 16px;border-radius:999px;z-index:9;opacity:0;transition:opacity .25s}
 .toast.on{opacity:1}
 </style>
-</head>
+<style>/* pas de zoom au double appui ; le zoom à deux doigts et celui de la carte restent */:where(*){touch-action:manipulation}</style></head>
 <body>
 <div id="map"></div>
 <div class="top">

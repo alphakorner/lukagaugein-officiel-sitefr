@@ -49,7 +49,7 @@ dialog{width:min(600px,100%);max-width:100%;margin:auto auto 0;padding:20px 16px
 @media(max-height:460px){.bas{padding:6px 16px}.bas .b{min-height:46px}}
 @media(min-width:601px){dialog{margin:auto;border-radius:26px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><style>/* pas de zoom au double appui ; le zoom à deux doigts et celui de la carte restent */:where(*){touch-action:manipulation}</style></head><body>
 <div class="tri" aria-hidden="true"></div><main id="v"></main><dialog id="dlg"></dialog><div id="toast" role="status"></div>
 <script src="tri.js"></script>
 <script>{

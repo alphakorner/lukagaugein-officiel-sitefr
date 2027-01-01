@@ -114,7 +114,7 @@ td code{font-size:12px;color:#c9cbd3}
 .maplibregl-popup-content{color:#15161b;padding:14px 16px;line-height:1.6;font-size:14px}.maplibregl-popup-content a{color:#c40d28;font-weight:600}.maplibregl-popup-close-button{color:#15161b;font-size:18px;width:30px;height:30px}
 .set p{margin:6px 0;color:#c9cbd3}.set code{background:rgba(255,255,255,.06);padding:2px 6px;border-radius:6px}
 #gmap{position:relative}.btog{position:absolute;top:10px;right:10px;z-index:5;display:flex;gap:2px;padding:3px;border-radius:10px;background:rgba(12,13,18,.82);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12)}.btog button{font:600 12px/1 inherit;font-family:inherit;color:#cfd3dc;background:none;border:0;padding:7px 11px;border-radius:7px;cursor:pointer}.btog button.on{background:#e30b2c;color:#fff}
-</style></head><body>
+</style><style>/* pas de zoom au double appui ; le zoom à deux doigts et celui de la carte restent */:where(*){touch-action:manipulation}</style></head><body>
 <div id="login"><form class="gl" id="lf">
  <div class="lg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
  <h1>Espace privé</h1><p>Entrez le mot de passe pour ouvrir le tableau de bord.</p>
