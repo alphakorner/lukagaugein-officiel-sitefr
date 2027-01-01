@@ -333,7 +333,7 @@ function fullOf(id){var h=FULL[id];if(h&&Date.now()-h.t<(h.o&&h.o.partiel?1e4:12
  var tri=function(a,b){return ms(b)-ms(a)},errs=[];
  function lit(q){return Promise.resolve(q).then(function(r){if(r.error)throw r.error;return r.data||[]})}
  function deja(t){return CA[t]?CA[t].rows.filter(function(x){return x.client_id===id}):[]}
- function autour(t){var D=(window.ADM&&ADM.tm?ADM.tm():[]).concat(SUBS,CA.geo_trail?CA.geo_trail.rows:[]).filter(function(x){return x.client_id===id}).map(ms).sort().slice(-6);
+ function autour(t){var D=(window.ADM&&ADM.tm?ADM.tm().concat(ADM.ins?ADM.ins():[]):[]).concat(SUBS,CA.geo_trail?CA.geo_trail.rows:[]).filter(function(x){return x.client_id===id}).map(ms).sort().slice(-6);
   return Promise.all(D.map(function(d){return lit(pageQ(t,1).gte("created_at",new Date(d-2*36e5).toISOString()).lte("created_at",new Date(d+36e5).toISOString()).eq("client_id",id).order("created_at",{ascending:false}).limit(300)).catch(function(){return[]})})).then(function(L){return[].concat.apply([],L)})}
  function table(t){var tout=lit(pageQ(t,1).eq("client_id",id).limit(1000)),fini=false;
   var secours=function(){return autour(t).then(function(L){return{L:L.concat(deja(t)),p:true}})};

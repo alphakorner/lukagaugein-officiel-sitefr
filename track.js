@@ -23,7 +23,11 @@ function ref(){try{var r=document.referrer;if(!r)return"";var h=new URL(r).host;
 /* inscription non passée (base saturée) : gardée sur l'appareil du visiteur, renvoyée toute seule, y compris à sa prochaine visite (7 jours max) */
 var subT=null;function subRetry(d){clearTimeout(subT);subT=setTimeout(function(){var q=null;try{q=JSON.parse(localStorage.getItem("lk_subq")||"null")}catch(e){}if(!q||!q.row)return;
  if(Date.now()-q.t>7*864e5){try{localStorage.removeItem("lk_subq")}catch(e){}return}
- bloque(q.row.email).then(function(no){if(no){try{localStorage.removeItem("lk_subq")}catch(e){}return}post("subscribers",q.row).then(function(ok){if(ok){try{localStorage.removeItem("lk_subq")}catch(e){}if(ok===true)LK.ev("subscribe",q.row.source,{updates:q.row.consent_updates,recontact:q.row.consent_recontact});try{dispatchEvent(new Event("lk-sub-ok"))}catch(e){}}else subRetry(Math.min(d*2,6e5))})})},d)}
+ /* le 2 janvier, quelques inscriptions ont été gardées avec des cases que la base n'a pas : on les retire, et le téléphone part avec l'inscription bénévole */
+ var w=q.row,X={tel:w.phone,lat:w.lat,lon:w.lon};["phone","zone","lat","lon"].forEach(function(k){delete w[k]});
+ bloque(q.row.email).then(function(no){if(no){try{localStorage.removeItem("lk_subq")}catch(e){}return}post("subscribers",q.row).then(function(ok){if(ok){
+  if(X.tel)LK.testify({email:w.email,phone:X.tel,content:"Inscription bénévole pour les battues.\nMe tenir informé des suites : "+(w.consent_updates?"oui":"non")+"\nMe recontacter en cas de besoin : "+(w.consent_recontact?"oui":"non"),consent_recontact:w.consent_recontact,consent_updates:w.consent_updates},null,null,{reason:"Aider aux battues",geo_status:X.lat!=null?"shared":"declined",sender_lat:X.lat!=null?X.lat:null,sender_lon:X.lon!=null?X.lon:null});
+  try{localStorage.removeItem("lk_subq")}catch(e){}if(ok===true)LK.ev("subscribe",q.row.source,{updates:q.row.consent_updates,recontact:q.row.consent_recontact});try{dispatchEvent(new Event("lk-sub-ok"))}catch(e){}}else subRetry(Math.min(d*2,6e5))})})},d)}
 /* même principe pour un témoignage (texte seulement, sans la pièce jointe) */
 var tesT=null;function tesRetry(d){clearTimeout(tesT);tesT=setTimeout(function(){var q=null;try{q=JSON.parse(localStorage.getItem("lk_tesq")||"null")}catch(e){}if(!q||!q.row)return;
  if(Date.now()-q.t>7*864e5){try{localStorage.removeItem("lk_tesq")}catch(e){}return}

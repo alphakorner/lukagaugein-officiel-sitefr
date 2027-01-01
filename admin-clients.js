@@ -25,10 +25,12 @@ var NO=[];function of(m,o){var a=m[o.sid],R=null;for(var k in o.sids){var b=m[k]
 function cidOf(o){if(o.cid!==undefined)return o.cid;var c=null;[o.v,o.e,o.g].some(function(L){return L.some(function(x){return c=x.client_id||null})});return o.cid=c}
 function subsOf(o){return of(idx("s",A.raw().s||NO),o)}
 function tmsOf(o){return of(idx("t",A.tm?A.tm():NO),o)}
+/* inscriptions bénévoles : pas des témoignages, mais le nom et le téléphone servent à reconnaître le visiteur */
+function insOf(o){return of(idx("i",A.ins?A.ins():NO),o)}
 
-function emails(o){var m={};subsOf(o).forEach(function(s){if(s.email)m[s.email.toLowerCase()]=m[s.email.toLowerCase()]||{e:s.email,t:s.created_at,k:"inscription"}});tmsOf(o).forEach(function(t){if(t.email)m[t.email.toLowerCase()]=m[t.email.toLowerCase()]||{e:t.email,t:t.created_at,k:"témoignage"}});return Object.keys(m).map(function(k){return m[k]})}
-function phones(o){return tmsOf(o).map(function(t){return t.phone}).filter(Boolean)}
-function names(o){return tmsOf(o).map(function(t){return t.name}).filter(Boolean)}
+function emails(o){var m={};subsOf(o).concat(insOf(o)).forEach(function(s){if(s.email)m[s.email.toLowerCase()]=m[s.email.toLowerCase()]||{e:s.email,t:s.created_at,k:"inscription"}});tmsOf(o).forEach(function(t){if(t.email)m[t.email.toLowerCase()]=m[t.email.toLowerCase()]||{e:t.email,t:t.created_at,k:"témoignage"}});return Object.keys(m).map(function(k){return m[k]})}
+function phones(o){return insOf(o).concat(tmsOf(o)).map(function(t){return t.phone}).filter(Boolean)}
+function names(o){return insOf(o).concat(tmsOf(o)).map(function(t){return t.name}).filter(Boolean)}
 function stat(o){var d=Date.now()-o.end;return d<5*6e4?"on":d<15*6e4?"idle":"off"}
 var SH=null,TG={},NT={};
 function tags(id){if(SH)return TG[id]||[];try{return JSON.parse(localStorage.getItem("adm_tags_"+id)||"[]")}catch(e){return[]}}
@@ -158,9 +160,9 @@ function fiche(id,done){var V=$("view"),o=done||A.sess()[id];
  if(TK&&TK.model&&!NOMS)noms().then(function(){var e=$("cfTel");if(e&&here(id))e.textContent=telNom(o)});
  $("cfNote").onchange=function(){setNote(id,this.value).then(function(){A.toast&&A.toast("Note enregistrée"+(SH?" (sur tous tes appareils)":""))})};
  V.querySelector(".ib-acts").onclick=function(e){var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a;
-  if(a==="dos")return A.dossier&&A.dossier(o,T,Sb,$("dosB"));
+  if(a==="dos")return A.dossier&&A.dossier(o,T,Sb.concat(insOf(o)),$("dosB"));
   if(a==="cp")return A.copy?A.copy(report(o),"Fiche"):0;
-  if(a==="json")return A.dl("visiteur-"+id.slice(0,8)+".json",JSON.stringify({id:id,visites:o.v,accords:o.e.filter(function(e){return/consent/.test(e.type)}),positions:o.g,temoignages:T,abonnement:Sb},null,2),"application/json");
+  if(a==="json")return A.dl("visiteur-"+id.slice(0,8)+".json",JSON.stringify({id:id,visites:o.v,accords:o.e.filter(function(e){return/consent/.test(e.type)}),positions:o.g,temoignages:T,abonnement:Sb.concat(insOf(o))},null,2),"application/json");
   if(a==="kml")A.dl("parcours-"+id.slice(0,8)+".kml",'<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Parcours visiteur '+esc(id.slice(0,8))+"</name>"+o.g.map(function(p){return"<Placemark><name>"+esc(full(p.created_at))+"</name><description>±"+p.accuracy+" m</description><Point><coordinates>"+p.lon+","+p.lat+",0</coordinates></Point></Placemark>"}).join("")+(o.g.length>1?"<Placemark><name>Trajet</name><LineString><coordinates>"+o.g.map(function(p){return p.lon+","+p.lat+",0"}).join(" ")+"</coordinates></LineString></Placemark>":"")+"</Document></kml>","application/vnd.google-earth.kml+xml")};
  if(g){geocode(g,function(c){var el=$("cfCity");if(el)el.textContent="· "+c});if(window.maplibregl)drawMap(o)}else if(window.maplibregl&&approx(o))drawApprox(approx(o))
 }
