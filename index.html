@@ -1454,8 +1454,6 @@ html#lkh body .don.mini .don-b{min-height:58px;border-radius:19px;flex:1 1 100%}
 <p class="bt-re"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5.500c0 4.500 3 7.800 7 9.500 4-1.700 7-5 7-9.500V6z"/><path d="m9 12 2 2 4-4"/></svg><span><b>Réservé aux bénévoles</b> : uniquement pour les personnes qui veulent aider aux recherches sur le terrain.</span></p>
 <label class="im-f bt-ml"><span>Votre e‑mail</span><input type="email" id="sbMail" placeholder="votre@email.fr" autocomplete="email" inputmode="email" aria-describedby="sbMsg" required></label>
 <label class="im-f bt-ml"><span>Votre téléphone</span><input type="tel" id="sbTel" placeholder="06 … ou +49 …" autocomplete="tel" inputmode="tel" maxlength="40" aria-describedby="sbMsg" required></label>
-<div class="im-in"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><input id="sbWhere" type="text" placeholder="Votre secteur (facultatif)" autocomplete="off" aria-label="Secteur"><button type="button" class="im-chip" id="sbGeo">Ma position</button></div>
-<p class="bt-re" id="sbGeoSt" hidden></p>
 <div class="bt-ck"><label class="im-ck"><input type="checkbox" id="sbUp" checked><i><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></i><span>Me tenir informé des suites</span></label><label class="im-ck"><input type="checkbox" id="sbRc"><i><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></i><span>Me recontacter en cas de besoin</span></label></div>
 <button type="submit" class="im-send" id="sbGo">Valider et envoyer</button>
 <p class="sb-msg" id="sbMsg" role="status">Vos coordonnées servent uniquement à la recherche de Luka, jamais partagées. <a href="confidentialite.html">En savoir plus</a></p>
@@ -2009,15 +2007,13 @@ document.getElementById("iabX").onclick=function(){b.classList.remove("in");setT
 <script src="config.js"></script><script src="track.js"></script>
 <script>
 (function(){var f=document.getElementById("lkSub");if(f){var m=document.getElementById("sbMail"),msg=document.getElementById("sbMsg"),go=document.getElementById("sbGo");
-var sbG=document.getElementById("sbGeo"),sbW=document.getElementById("sbWhere"),sbSt=document.getElementById("sbGeoSt"),sbPos=null;
-if(sbG)sbG.addEventListener("click",function(){if(!navigator.geolocation){sbSt.hidden=false;sbSt.textContent="Géolocalisation indisponible sur cet appareil.";return}
- sbG.disabled=true;sbG.textContent="…";navigator.geolocation.getCurrentPosition(function(p){sbPos=[Math.round(p.coords.latitude*1e4)/1e4,Math.round(p.coords.longitude*1e4)/1e4];sbG.disabled=false;sbG.textContent="Position ajoutée ✓";sbSt.hidden=false;sbSt.textContent="Votre position a été ajoutée à l'inscription.";if(sbW)sbW.placeholder="Position GPS jointe"},function(){sbG.disabled=false;sbG.textContent="Ma position";sbSt.hidden=false;sbSt.textContent="Position refusée ou indisponible : vous pouvez décrire le secteur ci-dessus."},{enableHighAccuracy:true,timeout:10000})});
 f.addEventListener("submit",function(e){e.preventDefault();var up=document.getElementById("sbUp").checked,rc=document.getElementById("sbRc").checked,v=m.value.trim();
 if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){msg.className="sb-msg err";msg.textContent="Vérifiez votre adresse e-mail.";m.focus();return}
 var tl=document.getElementById("sbTel"),tv=tl.value.trim(),tn=tv.replace(/\D/g,"").length;if(tn<8||tn>15||/[a-z]/i.test(tv)){msg.className="sb-msg err";msg.textContent="Indiquez un numéro de téléphone valide.";tl.focus();return}
 if(!up&&!rc){msg.className="sb-msg err";msg.textContent="Cochez au moins une des deux cases.";return}
-go.disabled=true;go.textContent="…";(window.LK?(LK.bloque?LK.bloque(v,tv):Promise.resolve(false)).then(function(no){return no?"bloque":LK.sub(v,rc,up,"accueil",tv,sbW&&sbW.value.trim().slice(0,200),sbPos)}):Promise.resolve("err")).then(function(r){
-/* tout part dans la liste des abonnés (email, téléphone, secteur/GPS) : plus de passage par la messagerie admin */
+go.disabled=true;go.textContent="…";(window.LK?(LK.bloque?LK.bloque(v,tv):Promise.resolve(false)).then(function(no){return no?"bloque":LK.sub(v,rc,up,"accueil")}):Promise.resolve("err")).then(function(r){
+/* la liste des inscrits n'a pas de case téléphone : le numéro arrive dans les messages de l'admin, motif « Aider aux battues » */
+if((r==="ok"||r==="dup"||r==="queued")&&LK.on&&tv){LK.testify({name:null,email:v.slice(0,200),phone:tv.slice(0,40),content:"Inscription bénévole pour les battues.\nMe tenir informé des suites : "+(up?"oui":"non")+"\nMe recontacter en cas de besoin : "+(rc?"oui":"non"),consent_recontact:rc,consent_updates:up},null,null,{reason:"Aider aux battues",geo_status:"declined"});tl.value=""}
 go.disabled=false;go.textContent="Valider et envoyer";
 if(r==="bloque"){msg.className="sb-msg err";msg.textContent=LK.NON}
 else if(r==="ok"){f.classList.add("done");msg.className="sb-msg ok";msg.textContent="Merci, c'est noté. Nous vous écrirons seulement si c'est utile.";m.value=""}
